@@ -109,7 +109,7 @@ export function InterviewersEditor({ interviewers, reload, dirtyRef }: Props) {
         )}
         {selection.kind === 'new' && (
           <>
-            <h1>Yeni mülakatçı</h1>
+            <h2>Yeni mülakatçı</h2>
             <p className="placeholder">
               Kim olduğunu ve hangi iş için görüştüğünüzü yaz; mülakatçı bu bilgilerle konuşur.
             </p>
@@ -125,7 +125,7 @@ export function InterviewersEditor({ interviewers, reload, dirtyRef }: Props) {
         {selected && (
           <>
             <div className="profiles__title">
-              <h1>{selected.name}</h1>
+              <h2>{selected.name}</h2>
               <div className="header__actions">
                 <button type="button" className="button" disabled={isSaving} onClick={() => duplicate(selected)}>
                   Kopyala

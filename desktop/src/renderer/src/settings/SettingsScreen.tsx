@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { settingsApi, type UserSettings } from '../api/settings'
+import { PageHeader } from '../ui/PageHeader'
 import { ANSWER_LEVELS, type LevelOption, NATURAL_SPEECH_LEVELS } from './levels'
 import { buildModelOptions } from './modelOptions'
 
@@ -32,6 +33,10 @@ function SegmentedLevel<T extends string>({ label, options, value, onChange }: S
   )
 }
 
+const SETTINGS_HEADER = (
+  <PageHeader title="Ayarlar" description="Cevapların uzunluğu, doğal konuşma ve kullanılan modeller." />
+)
+
 function toMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : 'İşlem başarısız oldu'
 }
@@ -62,14 +67,20 @@ export function SettingsScreen() {
   }
 
   if (!settings) {
-    return <div className="settings">{error ? <p className="answer__error">{error}</p> : <p className="placeholder">Yükleniyor…</p>}</div>
+    return (
+      <div className="page">
+        {SETTINGS_HEADER}
+        <div className="settings">{error ? <p className="answer__error">{error}</p> : <p className="placeholder">Yükleniyor…</p>}</div>
+      </div>
+    )
   }
 
   const modelOptions = buildModelOptions(models, [settings.answer_model, settings.translate_model])
 
   return (
-    <div className="settings">
-      <h1>Ayarlar</h1>
+    <div className="page">
+      {SETTINGS_HEADER}
+      <div className="settings">
 
       <fieldset className="settings__group">
         <legend>Cevap seviyesi</legend>
@@ -120,6 +131,7 @@ export function SettingsScreen() {
 
       {status && <p className="settings__status" role="status">{status}</p>}
       {error && <p className="answer__error" role="alert">{error}</p>}
+      </div>
     </div>
   )
 }

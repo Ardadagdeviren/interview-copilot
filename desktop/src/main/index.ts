@@ -1,11 +1,12 @@
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, session, shell, systemPreferences } from 'electron'
+import { app, dialog, globalShortcut, ipcMain, session, shell, systemPreferences } from 'electron'
 import { initMain as initAudioLoopback } from 'electron-audio-loopback'
 import { IPC } from '../shared/constants'
 import { type BackendHandle, startBackend } from './backend'
 import { isPermissionAllowed } from './permissions'
 import { startProxy } from './proxy'
 import { registerAnswerShortcut, unregisterAnswerShortcut } from './shortcuts'
-import { createOverlayWindow, createPanelWindow, type PanelKind } from './windows'
+import { createWindowSlot } from './windowSlot'
+import { createMainWindow, createOverlayWindow } from './windows'
 
 // Sistem sesi yakalama, uygulama hazır olmadan önce kurulmalı.
 initAudioLoopback()
@@ -13,20 +14,14 @@ initAudioLoopback()
 const SCREEN_SETTINGS_URL =
   'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'
 
-let overlayWindow: BrowserWindow | null = null
-const panelWindows = new Map<PanelKind, BrowserWindow>()
+const overlay = createWindowSlot(createOverlayWindow)
+const main = createWindowSlot(() => {
+  const window = createMainWindow()
+  // Ana pencere kapanınca uygulama kapanır; Copilot penceresi tek başına kalmaz.
+  window.on('closed', () => app.quit())
+  return window
+})
 let backend: BackendHandle | null = null
-
-function openPanel(kind: PanelKind): void {
-  const existing = panelWindows.get(kind)
-  if (existing && !existing.isDestroyed()) {
-    existing.focus()
-    return
-  }
-  const window = createPanelWindow(kind)
-  panelWindows.set(kind, window)
-  window.on('closed', () => panelWindows.delete(kind))
-}
 
 function allowMediaPermissions(): void {
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
@@ -46,19 +41,16 @@ async function bootstrap(): Promise<void> {
     await systemPreferences.askForMediaAccess('microphone')
   }
   allowMediaPermissions()
-  ipcMain.handle(IPC.openProfiles, () => openPanel('profiles'))
-  ipcMain.handle(IPC.openSettings, () => openPanel('settings'))
-  ipcMain.handle(IPC.openPractice, () => openPanel('practice'))
+  ipcMain.handle(IPC.openCopilot, () => void overlay.open())
+  ipcMain.handle(IPC.showMain, () => void main.open())
   ipcMain.handle(IPC.openScreenSettings, () => shell.openExternal(SCREEN_SETTINGS_URL))
-  ipcMain.handle(IPC.quit, () => app.quit())
-  overlayWindow = createOverlayWindow()
-  overlayWindow.on('closed', () => app.quit())
-  registerAnswerShortcut(globalShortcut, () => overlayWindow)
+  main.open()
+  registerAnswerShortcut(globalShortcut, overlay.get)
 }
 
 // İkinci kez açılırsa yeni kopya kapanır, açık olan pencere öne gelir.
 if (app.requestSingleInstanceLock()) {
-  app.on('second-instance', () => overlayWindow?.show())
+  app.on('second-instance', () => void main.open())
   void app.whenReady().then(bootstrap)
 } else {
   console.error('Interview Copilot zaten açık; bu kopya kapanıyor.')

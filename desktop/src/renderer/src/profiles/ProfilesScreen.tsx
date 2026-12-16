@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { EMPTY_PROFILE, type Profile, type ProfileInput, profilesApi } from '../api/profiles'
+import { PageHeader } from '../ui/PageHeader'
+import { useUnsavedChangesGuard } from '../app/useUnsavedChangesGuard'
 import { UNSAVED_CHANGES_MESSAGE } from './draft'
 import { ProfileForm } from './ProfileForm'
 
@@ -19,16 +21,7 @@ export function ProfilesScreen() {
     isDirtyRef.current = isDirty
   }, [])
 
-  // Pencere kapanırken uyarı ana süreçteki will-prevent-unload ile sorulur.
-  useEffect(() => {
-    const handleBeforeUnload = (event: BeforeUnloadEvent): void => {
-      if (!isDirtyRef.current) return
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', handleBeforeUnload)
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [])
+  useUnsavedChangesGuard('profiles', isDirtyRef)
 
   const canDiscardDraft = (): boolean => !isDirtyRef.current || window.confirm(UNSAVED_CHANGES_MESSAGE)
 
@@ -85,7 +78,9 @@ export function ProfilesScreen() {
   }
 
   return (
-    <div className="profiles">
+    <div className="page">
+      <PageHeader title="Profiller" description="Mülakatta cevapların dayandığı özgeçmiş ve iş bilgileri." />
+      <div className="profiles">
       <aside className="profiles__list">
         <button type="button" className="button button--primary" onClick={() => select({ kind: 'new' })}>
           Yeni profil
@@ -115,14 +110,14 @@ export function ProfilesScreen() {
         {selection.kind === 'none' && <p className="placeholder">Düzenlemek için bir profil seç veya yeni profil oluştur.</p>}
         {selection.kind === 'new' && (
           <>
-            <h1>Yeni profil</h1>
+            <h2>Yeni profil</h2>
             <ProfileForm key="new" initial={EMPTY_PROFILE} isSaving={isSaving} onSave={(data) => void save(data)} onDirtyChange={setIsDirty} />
           </>
         )}
         {selected && (
           <>
             <div className="profiles__title">
-              <h1>{selected.name}</h1>
+              <h2>{selected.name}</h2>
               <div className="header__actions">
                 <button type="button" className="button" disabled={isSaving} onClick={() => void duplicate(selected)}>
                   Kopyala
@@ -142,6 +137,7 @@ export function ProfilesScreen() {
           </>
         )}
       </main>
+      </div>
     </div>
   )
 }

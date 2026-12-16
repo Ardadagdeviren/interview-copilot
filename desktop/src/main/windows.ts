@@ -2,17 +2,9 @@ import { join } from 'node:path'
 import { BrowserWindow, dialog, shell } from 'electron'
 
 const OVERLAY_SIZE = { width: 460, height: 680, minWidth: 360, minHeight: 420 }
-const PROFILES_SIZE = { width: 980, height: 720, minWidth: 760, minHeight: 520 }
-const SETTINGS_SIZE = { width: 520, height: 560, minWidth: 420, minHeight: 420 }
-const PRACTICE_SIZE = { width: 1000, height: 760, minWidth: 780, minHeight: 560 }
-
-export type PanelKind = 'profiles' | 'settings' | 'practice'
-
-const PANELS: Record<PanelKind, { title: string; size: typeof PROFILES_SIZE }> = {
-  profiles: { title: 'Profiller', size: PROFILES_SIZE },
-  settings: { title: 'Ayarlar', size: SETTINGS_SIZE },
-  practice: { title: 'Deneme Mülakatı', size: PRACTICE_SIZE },
-}
+const MAIN_SIZE = { width: 1080, height: 760, minWidth: 820, minHeight: 560 }
+const MAIN_TITLE = 'Interview Copilot'
+const MAIN_BACKGROUND = '#14161a'
 
 const webPreferences = {
   preload: join(__dirname, '../preload/index.js'),
@@ -51,35 +43,53 @@ export function createOverlayWindow(): BrowserWindow {
   window.setAlwaysOnTop(true, 'screen-saver')
   window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
   blockNavigation(window)
+  confirmBeforeClose(window, LIVE_INTERVIEW)
   loadRoute(window, 'overlay')
   return window
 }
 
-/** Sayfa kaydedilmemiş değişiklik bildirirse kapatmadan önce kullanıcıya sorar. */
-function confirmUnsavedClose(window: BrowserWindow): void {
+type CloseConfirmation = { message: string; detail: string; confirmLabel: string }
+
+const UNSAVED_CHANGES: CloseConfirmation = {
+  message: 'Kaydedilmemiş değişiklikler var.',
+  detail: 'Pencere kapatılırsa bu değişiklikler kaybolur.',
+  confirmLabel: 'Kaydetmeden kapat',
+}
+
+const LIVE_INTERVIEW: CloseConfirmation = {
+  message: 'Mülakat devam ediyor.',
+  detail: 'Copilot penceresi kapatılırsa mülakat biter.',
+  confirmLabel: 'Mülakatı bitir ve kapat',
+}
+
+/** Sayfa kapanmayı engellerse (beforeunload) kapatmadan önce kullanıcıya sorar. */
+function confirmBeforeClose(window: BrowserWindow, confirmation: CloseConfirmation): void {
   window.webContents.on('will-prevent-unload', (event) => {
     const choice = dialog.showMessageBoxSync(window, {
       type: 'question',
-      buttons: ['Kaydetmeden kapat', 'Vazgeç'],
+      buttons: [confirmation.confirmLabel, 'Vazgeç'],
       defaultId: 1,
       cancelId: 1,
-      message: 'Kaydedilmemiş değişiklikler var.',
-      detail: 'Pencere kapatılırsa bu değişiklikler kaybolur.',
+      message: confirmation.message,
+      detail: confirmation.detail,
     })
     // preventDefault, sayfanın kapanmayı engellemesini yok sayar.
     if (choice === 0) event.preventDefault()
   })
 }
 
-export function createPanelWindow(kind: PanelKind): BrowserWindow {
+/** Profiller, deneme mülakatı ve ayarların sayfa olarak bulunduğu ana pencere. */
+export function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
-    ...PANELS[kind].size,
-    title: PANELS[kind].title,
-    backgroundColor: '#14161a',
+    ...MAIN_SIZE,
+    title: MAIN_TITLE,
+    backgroundColor: MAIN_BACKGROUND,
+    show: false,
     webPreferences,
   })
+  window.once('ready-to-show', () => window.show())
   blockNavigation(window)
-  confirmUnsavedClose(window)
-  loadRoute(window, kind)
+  confirmBeforeClose(window, UNSAVED_CHANGES)
+  loadRoute(window, 'main')
   return window
 }

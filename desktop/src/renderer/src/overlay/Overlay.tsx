@@ -138,10 +138,16 @@ export function Overlay() {
     localStorage.setItem(MODE_STORAGE_KEY, next)
   }
 
-  const quit = (): void => {
-    if (isLive && !window.confirm('Mülakat devam ediyor. Uygulama kapatılsın mı?')) return
-    void window.copilot.quit()
-  }
+  // Canlı mülakatta pencere kapanmadan önce ana süreç onay sorar (will-prevent-unload).
+  useEffect(() => {
+    if (!isLive) return
+    const handleBeforeUnload = (event: BeforeUnloadEvent): void => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [isLive])
 
   const listError = isInterviewerRole ? (roleSetup.error ?? profilesError) : profilesError
   const notice = !isBackendReady ? 'Backend\'e bağlanılıyor…' : (state.notice ?? listError)
@@ -151,21 +157,21 @@ export function Overlay() {
       <header className="panel header">
         <SourceIndicator sources={state.sources} />
         <div className="header__actions">
-          <button type="button" className="button" onClick={() => void window.copilot.openProfiles()}>
-            Profiller
-          </button>
           <button
             type="button"
             className="button"
-            title="Sesli deneme mülakatçısıyla pratik yap"
-            onClick={() => void window.copilot.openPractice()}
+            title="Profiller, deneme mülakatı ve ayarlar"
+            onClick={() => void window.copilot.showMain()}
           >
-            Deneme
+            Ana sayfa
           </button>
-          <button type="button" className="button" onClick={() => void window.copilot.openSettings()}>
-            Ayarlar
-          </button>
-          <button type="button" className="button button--quit" aria-label="Uygulamayı kapat" title="Uygulamayı kapat" onClick={quit}>
+          <button
+            type="button"
+            className="button button--quit"
+            aria-label="Copilot penceresini kapat"
+            title="Copilot penceresini kapat"
+            onClick={() => window.close()}
+          >
             ✕
           </button>
         </div>

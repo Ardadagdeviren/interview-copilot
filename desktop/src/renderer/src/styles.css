@@ -34,9 +34,7 @@ body[data-route='overlay'] {
   overflow: hidden;
 }
 
-body[data-route='profiles'],
-body[data-route='settings'],
-body[data-route='practice'] {
+body[data-route='main'] {
   background: var(--bg);
 }
 
@@ -67,7 +65,8 @@ body[data-route='practice'] {
 
 p,
 ul,
-h1 {
+h1,
+h2 {
   margin: 0;
 }
 
@@ -445,7 +444,8 @@ select {
 /* --- profil yönetimi --- */
 
 .profiles {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 260px 1fr;
 }
@@ -496,7 +496,7 @@ select {
   gap: 16px;
 }
 
-.profiles__detail h1 {
+.profiles__detail h2 {
   font-size: 20px;
 }
 
@@ -539,14 +539,14 @@ select {
 /* --- ayarlar --- */
 
 .settings {
-  padding: 20px 24px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  max-width: 720px;
+  padding: 20px 28px 28px;
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-.settings h1 {
-  font-size: 20px;
 }
 
 .settings__group {
@@ -614,26 +614,7 @@ select {
 
 /* --- deneme mülakatı --- */
 
-.practice {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.practice__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.practice__header h1 {
-  font-size: 18px;
-}
-
-.practice__header .segmented--compact {
+.practice .page-header .segmented--compact {
   grid-template-columns: repeat(2, auto);
 }
 
@@ -644,7 +625,7 @@ select {
 
 .practice > .notice,
 .practice > .answer__error {
-  margin: 12px 20px 0;
+  margin: 12px 28px 0;
 }
 
 .practice-form__grid {

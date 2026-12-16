@@ -5,11 +5,9 @@ import type { CopilotApi } from './api'
 const api: CopilotApi = {
   enableLoopbackAudio: () => ipcRenderer.invoke(IPC.enableLoopback),
   disableLoopbackAudio: () => ipcRenderer.invoke(IPC.disableLoopback),
-  openProfiles: () => ipcRenderer.invoke(IPC.openProfiles),
-  openSettings: () => ipcRenderer.invoke(IPC.openSettings),
-  openPractice: () => ipcRenderer.invoke(IPC.openPractice),
+  openCopilot: () => ipcRenderer.invoke(IPC.openCopilot),
+  showMain: () => ipcRenderer.invoke(IPC.showMain),
   openScreenSettings: () => ipcRenderer.invoke(IPC.openScreenSettings),
-  quit: () => ipcRenderer.invoke(IPC.quit),
   onGenerateAnswerShortcut: (callback) => {
     const listener = (): void => callback()
     ipcRenderer.on(IPC.generateAnswerShortcut, listener)

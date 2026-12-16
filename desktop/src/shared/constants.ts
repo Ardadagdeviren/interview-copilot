@@ -14,10 +14,8 @@ export const GLOBAL_ANSWER_SHORTCUT = 'CommandOrControl+Shift+Space'
 export const IPC = {
   enableLoopback: 'enable-loopback-audio',
   disableLoopback: 'disable-loopback-audio',
-  openProfiles: 'window:open-profiles',
-  openSettings: 'window:open-settings',
-  openPractice: 'window:open-practice',
+  openCopilot: 'window:open-copilot',
+  showMain: 'window:show-main',
   openScreenSettings: 'permissions:open-screen-settings',
-  quit: 'app:quit',
   generateAnswerShortcut: 'shortcut:generate-answer',
 } as const

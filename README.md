@@ -5,6 +5,11 @@ seçili profile göre cevap önerisi üreten masaüstü yardımcı (macOS).
 
 ## Ne yapıyor (Aşama 1)
 
+- Uygulama açılınca ana pencere gelir. Soldaki menüden Ana sayfa, Profiller, Deneme
+  mülakatı ve Ayarlar sayfalarına geçilir; hepsi aynı penceredir. Copilot (görüşme
+  sırasında üstte duran saydam pencere) ana sayfadaki "Copilot'u aç" düğmesiyle ayrı
+  açılır. Copilot'taki ✕ yalnızca onu kapatır; uygulama ana pencere kapanınca kapanır.
+
 - Mikrofon ve sistem sesini ayrı ayrı (çift kaynak) veya tek başına dinler.
   Bir kaynak koparsa kalanla devam eder ve göstergede "koptu" yazar.
 - Konuşmayı Deepgram ile canlı yazıya döker; tek kaynakta konuşmacı ayrıştırma
@@ -23,7 +28,7 @@ seçili profile göre cevap önerisi üreten masaüstü yardımcı (macOS).
 - Birden fazla profil: oluştur, düzenle, sil, kopyala; mülakat sırasında değiştir.
 - Mülakat başlayınca pencere arka planı saydamlaşır.
 - Mikrofon seçimi: kulaklık, MacBook mikrofonu veya sistem varsayılanı.
-- Sesli deneme mülakatı (üstteki "Deneme" düğmesi): ayrı profilli bir mülakatçı
+- Sesli deneme mülakatı (ana penceredeki "Deneme mülakatı" sayfası): ayrı profilli bir mülakatçı
   (ad, unvan, şirket, pozisyon, ilan, tarz, ses, soru sayısı, notlar) girişten
   kapanışa kadar mülakat yapar. Ağırlıklı olarak seni tanımaya yönelik, biraz da
   işle ilgili sorular sorar; cevabını mikrofondan dinleyip takip sorusu sorar veya
@@ -33,7 +38,7 @@ seçili profile göre cevap önerisi üreten masaüstü yardımcı (macOS).
   cevap önerisi üretir. Deneme açıkken Copilot hoparlörden duyulan mülakatçı sesini
   (sistem sesi ya da o konuşurken mikrofon) yok sayar, böylece hiçbir şey iki kez
   gelmez. Önce Copilot'ta mülakatı başlat, sonra denemeyi.
-- Ayarlar penceresi: cevap seviyesi (Kolay / Orta / Zor) ile cevap ve çeviri
+- Ayarlar sayfası: cevap seviyesi (Kolay / Orta / Zor) ile cevap ve çeviri
   modeli. Değişiklik sonraki cevaptan itibaren geçerli olur.
 
 ## Kurulum
