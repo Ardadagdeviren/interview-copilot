@@ -17,7 +17,13 @@ from app.copilot.protocol import (
     client_message_adapter,
 )
 from app.copilot.session import CopilotSession
-from app.realtime.socket import accept_if_allowed, create_sender, receive_frames
+from app.realtime.socket import (
+    Sender,
+    accept_if_allowed,
+    create_sender,
+    guard_text_handler,
+    receive_frames,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -55,10 +61,10 @@ async def _dispatch(session: CopilotSession, raw: str) -> None:
             await session.handle_source_lost(message.source)
 
 
-def _create_session(websocket: WebSocket) -> CopilotSession:
+def _create_session(websocket: WebSocket, send: Sender) -> CopilotSession:
     state = websocket.app.state
     return CopilotSession(
-        create_sender(websocket),
+        send,
         state.stt_factory,
         state.llm,
         state.profiles,
@@ -72,7 +78,8 @@ def _create_session(websocket: WebSocket) -> CopilotSession:
 async def copilot_socket(websocket: WebSocket) -> None:
     if not await accept_if_allowed(websocket, websocket.app.state.settings.allowed_origins):
         return
-    session = _create_session(websocket)
+    send = create_sender(websocket)
+    session = _create_session(websocket, send)
 
     async def on_audio(prefix: int, pcm: bytes) -> None:
         source = SOURCE_BY_PREFIX.get(prefix)
@@ -83,6 +90,6 @@ async def copilot_socket(websocket: WebSocket) -> None:
         await _dispatch(session, raw)
 
     try:
-        await receive_frames(websocket, on_audio, on_text)
+        await receive_frames(websocket, on_audio, guard_text_handler(on_text, send))
     finally:
         await session.stop(notify=False)

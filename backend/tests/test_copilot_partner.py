@@ -67,6 +67,14 @@ async def test_unknown_partner_reports_error_but_interview_starts(harness, profi
     assert harness.of_type("started")[0]["partner_name"] is None
 
 
+async def test_unknown_partner_warning_comes_after_started(harness, profile):
+    """Arayüz "started"dan önceki hatayı başarısız başlatma sayıp sesi kapatır."""
+    await harness.session.start(profile.id, "dual", partner_profile_id=999)
+
+    types = [message["type"] for message in harness.sent]
+    assert types.index("started") < types.index("error")
+
+
 async def test_partner_same_as_own_profile_is_ignored(harness, profile):
     await harness.session.start(profile.id, "dual", partner_profile_id=profile.id)
 

@@ -207,6 +207,10 @@ class PracticeSession:
                 await self._on_transcript(event)
         except SttError as error:
             reason = str(error)
+        except Exception:
+            # Okuma görevi sessizce ölürse aday konuşur ama hiçbir şey duyulmaz.
+            logger.exception("Deneme mülakatında yazıya döküm düştü")
+            reason = "Yazıya dökme beklenmedik şekilde durdu"
         if self._stream is stream:
             await self._lose_mic(reason)
 

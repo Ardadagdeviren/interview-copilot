@@ -42,6 +42,7 @@ ROLE_MODE_INTERVIEWER = "interviewer"
 # Önerilen cevaplar transkripte girer ama çeviri kimliği taşımaz.
 SUGGESTION_UTTERANCE_ID = 0
 TRANSLATION_CONTEXT_SIZE = 3
+PARTNER_NOT_FOUND = "Ortak aday profili bulunamadı"
 
 Send = Callable[[dict[str, Any]], Awaitable[None]]
 
@@ -90,6 +91,9 @@ class CopilotSession:
         self._answer_pause_seconds = answer_pause_seconds
         self._rng = rng or random.Random()
         self._role: InterviewerRole | None = None
+        # Başlatmayı durdurmayan uyarılar; "started"dan sonra gönderilir ki arayüz
+        # onları başarısız başlatma sanıp sesi kapatmasın.
+        self._start_warnings: tuple[str, ...] = ()
 
     # --- yaşam döngüsü ---
 
@@ -106,6 +110,7 @@ class CopilotSession:
         await self._shutdown()
         # Başlatma yarıda kalırsa önceki mülakatın rolü geride kalmasın.
         self._role = None
+        self._start_warnings = ()
         if interviewer_id is not None:
             is_ready = await self._load_interviewer_role(interviewer_id, profile_id)
         else:
@@ -132,6 +137,9 @@ class CopilotSession:
         if self._feed is not None:
             self._feed.subscribe(self.handle_fed_interviewer)
         await self._send(self._started_message(mode))
+        for warning in self._start_warnings:
+            await self._error(warning)
+        self._start_warnings = ()
         if self._role is not None:
             await self.generate_answer()
 
@@ -154,7 +162,8 @@ class CopilotSession:
             await self._error("Seçilen profil bulunamadı")
             return False
         self._profile = profile
-        self._partner = await self._load_partner(partner_profile_id, profile.id)
+        self._partner, warning = await self._load_partner(partner_profile_id, profile.id)
+        self._start_warnings = (warning,) if warning else ()
         self._role = None
         return True
 
@@ -181,14 +190,14 @@ class CopilotSession:
             return None
         return await asyncio.to_thread(self._profiles.find_by_id, profile_id)
 
-    async def _load_partner(self, partner_id: int | None, profile_id: int) -> Profile | None:
-        """Ortak adayı yükler; kendi profilinle aynıysa ortak mülakat kapalı kalır."""
+    async def _load_partner(
+        self, partner_id: int | None, profile_id: int
+    ) -> tuple[Profile | None, str | None]:
+        """Ortak adayı ve (bulunamadıysa) uyarıyı döner; kendi profilinle aynıysa yok sayılır."""
         if partner_id is None or partner_id == profile_id:
-            return None
+            return None, None
         partner = await asyncio.to_thread(self._profiles.find_by_id, partner_id)
-        if partner is None:
-            await self._error("Ortak aday profili bulunamadı")
-        return partner
+        return partner, None if partner is not None else PARTNER_NOT_FOUND
 
     async def stop(self, notify: bool = True) -> None:
         await self._shutdown()

@@ -6,6 +6,7 @@ kaynağı arayüze bildirir. Metnin kime ait olduğuna oturum karar verir.
 """
 
 import asyncio
+import logging
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -18,6 +19,9 @@ LostHandler = Callable[[str], None]
 CLOSED_REASON = "Yazıya dökme bağlantısı kapandı"
 SOURCE_LOST_REASON = "Ses kaynağı koptu"
 ALL_LOST_MESSAGE = "Tüm ses kaynakları koptu; dinleme durdu"
+UNEXPECTED_REASON = "Yazıya dökme beklenmedik şekilde durdu"
+
+logger = logging.getLogger(__name__)
 
 
 class AudioSources:
@@ -98,6 +102,10 @@ class AudioSources:
                 await self._on_transcript(source, event)
         except SttError as error:
             reason = str(error)
+        except Exception:
+            # Okuma görevi sessizce ölürse kaynak "dinliyor" görünmeye devam eder.
+            logger.exception("%s kaynağının yazıya dökümü düştü", source)
+            reason = UNEXPECTED_REASON
         await self.mark_lost(source, reason)
 
     async def _send_status(self, source: str, status: str, reason: str | None = None) -> None:

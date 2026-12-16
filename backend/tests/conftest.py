@@ -13,7 +13,12 @@ from tests.fakes import FakeInterviewerLlm, FakePlayer, FakeSttFactory, FakeTts
 
 @pytest.fixture
 def settings(tmp_path) -> Settings:
-    return Settings(_env_file=None, db_path=tmp_path / "test.db")
+    # TestClient WebSocket isteklerini her zaman "testserver" adresine yollar.
+    return Settings(
+        _env_file=None,
+        db_path=tmp_path / "test.db",
+        allowed_hosts=("127.0.0.1", "localhost", "testserver"),
+    )
 
 
 @pytest.fixture

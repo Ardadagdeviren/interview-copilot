@@ -15,6 +15,7 @@ from starlette.websockets import WebSocketState
 logger = logging.getLogger(__name__)
 
 WS_POLICY_VIOLATION = 1008
+UNEXPECTED_ERROR_MESSAGE = "Beklenmeyen bir hata oldu; işlem yapılamadı"
 
 Sender = Callable[[dict[str, Any]], Awaitable[None]]
 AudioHandler = Callable[[int, bytes], Awaitable[None]]
@@ -42,6 +43,19 @@ def create_sender(websocket: WebSocket) -> Sender:
             logger.debug("İstemci kopmuş, mesaj gönderilemedi")
 
     return send
+
+
+def guard_text_handler(handler: TextHandler, send: Sender) -> TextHandler:
+    """Mesaj işlenirken beklenmeyen hata çıkarsa bağlantı düşmez; kullanıcıya bildirilir."""
+
+    async def guarded(raw: str) -> None:
+        try:
+            await handler(raw)
+        except Exception:
+            logger.exception("İstemci mesajı işlenirken beklenmeyen hata: %.200s", raw)
+            await send({"type": "error", "message": UNEXPECTED_ERROR_MESSAGE})
+
+    return guarded
 
 
 async def receive_frames(
