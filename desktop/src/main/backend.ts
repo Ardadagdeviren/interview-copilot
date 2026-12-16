@@ -1,8 +1,8 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 import { app } from 'electron'
 import { BACKEND_HOST, BACKEND_HTTP_URL, BACKEND_PORT } from '../shared/constants'
+import { type BackendCommand, backendCommand } from './backendCommand'
 import { isOurBackend, isPortFree } from './backendProbe'
 
 const HEALTH_URL = `${BACKEND_HTTP_URL}/api/health`
@@ -22,8 +22,13 @@ async function isBackendRunning(): Promise<boolean> {
   }
 }
 
-function backendDir(): string {
-  return join(app.getAppPath(), '..', 'backend')
+function currentBackendCommand(): BackendCommand {
+  if (!app.isPackaged) return backendCommand({ isPackaged: false, appPath: app.getAppPath() })
+  return backendCommand({
+    isPackaged: true,
+    resourcesPath: process.resourcesPath,
+    userDataPath: app.getPath('userData'),
+  })
 }
 
 /** Backend zaten çalışmıyorsa başlatır. Başlatılamazsa hata fırlatır. */
@@ -36,18 +41,15 @@ export async function startBackend(): Promise<BackendHandle> {
     )
   }
 
-  const cwd = backendDir()
-  const python = join(cwd, '.venv', 'bin', 'python')
-  if (!existsSync(python)) {
-    throw new Error(
-      `Backend ortamı bulunamadı (${python}). "backend" klasöründe "uv sync" çalıştır.`,
-    )
+  const { command, args, cwd, env, missingHint } = currentBackendCommand()
+  if (!existsSync(command)) {
+    throw new Error(`Backend bulunamadı (${command}). ${missingHint}`)
   }
 
-  const child: ChildProcess = spawn(python, ['-m', 'app.server'], {
+  const child: ChildProcess = spawn(command, args, {
     cwd,
     // Backend bu süreci izler; uygulama çökse bile kendini kapatır.
-    env: { ...process.env, COPILOT_PARENT_PID: String(process.pid) },
+    env: { ...process.env, ...env, COPILOT_PARENT_PID: String(process.pid) },
     stdio: ['ignore', 'inherit', 'inherit'],
   })
   child.on('error', (error) => console.error('[backend] başlatılamadı:', error))

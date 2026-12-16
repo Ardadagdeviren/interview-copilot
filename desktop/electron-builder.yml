@@ -1,0 +1,25 @@
+# macOS .app paketleme ayarları: `npm run package`
+appId: local.interview-copilot.desktop
+productName: Interview Copilot
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+extraResources:
+  # Python kurulumu gerektirmeyen derlenmiş backend (scripts/build-backend.sh)
+  - from: build/backend
+    to: backend
+  # İlk açılışta kullanıcının veri klasörüne kopyalanan .env şablonu
+  - from: ../.env.example
+    to: env.example
+asar: true
+mac:
+  target: dir
+  category: public.app-category.productivity
+  # Geliştirici sertifikası yok: yerel kullanım için ad-hoc imza.
+  identity: '-'
+  hardenedRuntime: false
+  extendInfo:
+    NSMicrophoneUsageDescription: Mülakatta senin ve mülakatçının sesini yazıya dökmek için mikrofon gerekiyor.
+    NSAudioCaptureUsageDescription: Görüşme uygulamasındaki karşı tarafın sesini duymak için sistem sesi gerekiyor.

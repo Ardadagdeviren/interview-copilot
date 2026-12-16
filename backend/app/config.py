@@ -1,5 +1,10 @@
-"""Uygulama ayarları (proje kök klasöründeki .env dosyasından okunur)."""
+"""Uygulama ayarları (.env dosyasından okunur).
 
+Geliştirmede .env proje kök klasöründedir. Paketlenmiş uygulamada masaüstü
+tarafı COPILOT_DATA_DIR verir; .env ve veritabanı o klasörde tutulur.
+"""
+
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -7,11 +12,23 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BACKEND_DIR.parent
+DATA_DIR_ENV = "COPILOT_DATA_DIR"
+
+
+def data_paths(data_dir: str | None) -> tuple[Path, Path]:
+    """(.env, veritabanı) yollarını döner; veri klasörü yoksa proje düzeni kullanılır."""
+    if not data_dir:
+        return PROJECT_DIR / ".env", BACKEND_DIR / "data" / "copilot.db"
+    base = Path(data_dir)
+    return base / ".env", base / "copilot.db"
+
+
+ENV_FILE, DEFAULT_DB_PATH = data_paths(os.environ.get(DATA_DIR_ENV))
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=PROJECT_DIR / ".env", extra="ignore", frozen=True
+        env_file=ENV_FILE, extra="ignore", frozen=True
     )
 
     @classmethod
@@ -37,7 +54,7 @@ class Settings(BaseSettings):
     answer_model: str = "claude-opus-5-5"
     answer_effort: str = "low"
 
-    db_path: Path = BACKEND_DIR / "data" / "copilot.db"
+    db_path: Path = DEFAULT_DB_PATH
     allowed_origins: tuple[str, ...] = (
         "file://",
         "http://localhost:5173",

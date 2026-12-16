@@ -120,3 +120,26 @@ desktop/src/
 
 Otomatik tetikleme, kalıcı stil talimatı, anlık not kutusu, ayarlar ekranı
 (kısayol, cevap uzunluğu, sessizlik süresi).
+
+## .app olarak paketleme (macOS)
+
+```bash
+cd desktop && npm run package
+```
+
+Çıktı: `desktop/release/mac-arm64/Interview Copilot.app`. Backend PyInstaller ile
+derlenip uygulamanın içine konur; paketlenmiş uygulama için Python, Node.js veya `uv`
+kurulu olması gerekmez. Paketlemek için ise geliştirme kurulumu (yukarıdaki adımlar) gerekir.
+
+- En az macOS 13 ister. Ad-hoc imzalıdır (geliştirici sertifikası yok); başka bir Mac'e
+  kopyalanırsa ilk açılışta sağ tık → Aç gerekebilir.
+- Ayarlar, `.env` ve veritabanı `~/Library/Application Support/Interview Copilot/` klasöründe
+  durur. İlk açılışta `.env` şablonu oraya kopyalanır; anahtarları yazıp uygulamayı yeniden aç.
+- EasyCLIProxyAPI yine ayrıca kurulu ve çalışıyor olmalı.
+- Geliştirme sürümündeki profilleri taşımak için `app.seed export` ile dışa aktarıp
+  paketlenmiş uygulamanın veritabanına içe aktarabilirsin:
+
+```bash
+cd backend && uv run python -m app.seed import ../seed/my-seed.json --db "$HOME/Library/Application Support/Interview Copilot/copilot.db"
+```
+

@@ -14,7 +14,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from app.config import BACKEND_DIR
+from app.config import DEFAULT_DB_PATH
 from app.db.database import connect, init_db
 from app.interviewers.models import InterviewerInput
 from app.interviewers.repository import InterviewerRepository
@@ -23,7 +23,6 @@ from app.profiles.repository import ProfileRepository
 from app.settings.models import UserSettings
 from app.settings.repository import SettingsRepository
 
-DEFAULT_DB_PATH = BACKEND_DIR / "data" / "copilot.db"
 SEED_VERSION = 1
 
 

@@ -1,4 +1,4 @@
-from app.config import Settings
+from app.config import BACKEND_DIR, PROJECT_DIR, Settings, data_paths
 
 
 def test_env_file_wins_over_ambient_environment_variables(tmp_path, monkeypatch):
@@ -20,3 +20,21 @@ def test_defaults_apply_without_env_file(monkeypatch):
 
     assert settings.deepgram_api_key == ""
     assert settings.translate_model == "claude-haiku-5-5"
+
+
+def test_data_paths_use_project_layout_without_data_dir():
+    env_file, db_path = data_paths(None)
+
+    assert env_file == PROJECT_DIR / ".env"
+    assert db_path == BACKEND_DIR / "data" / "copilot.db"
+
+
+def test_data_paths_ignore_empty_data_dir():
+    assert data_paths("") == data_paths(None)
+
+
+def test_data_paths_move_env_and_db_into_data_dir(tmp_path):
+    env_file, db_path = data_paths(str(tmp_path))
+
+    assert env_file == tmp_path / ".env"
+    assert db_path == tmp_path / "copilot.db"

@@ -18,3 +18,7 @@ out/
 # Kişisel seed dosyaları (example-seed.json hariç)
 seed/*.json
 !seed/example-seed.json
+
+# Paketleme çıktıları
+desktop/build/
+desktop/release/
