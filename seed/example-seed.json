@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "name": "Alex - Seaside Diner (Server)",
+      "cv": "### About Me\n\n- **Name:** My name is Alex.\n- **University:** I am a second-year engineering student.\n- **Work Experience:** I worked two summers as a waiter at a busy beach café.\n- **Hobbies:** I enjoy football, cooking and travelling.\n- **Personality:** I am friendly, responsible and hardworking.\n- **English:** My English level is B2.",
+      "job_posting": "Seaside Diner is hiring seasonal servers. Duties: taking orders, serving food and drinks, cleaning tables, handling payments. Shifts 12:00–22:00, about 35 hours per week.",
+      "company_info": "Seaside Diner is a family-owned restaurant near the beach, open from May to September.",
+      "projects": ""
+    }
+  ],
+  "interviewers": [
+    {
+      "name": "Sarah - Seaside Diner (Manager)",
+      "title": "Restaurant Manager",
+      "company": "Seaside Diner",
+      "position": "Server",
+      "company_info": "Seaside Diner is a family-owned restaurant near the beach, open from May to September.",
+      "job_posting": "Seasonal server position. Taking orders, serving, cleaning tables, handling payments.",
+      "notes": "1. Can you tell me about yourself? (always)\n2. Do you have any experience as a server?\n3. How do you handle a difficult customer?\n4. Why do you want to work in the US this summer?",
+      "style": "friendly",
+      "question_count": 6,
+      "voice": "aura-2-thalia-en"
+    }
+  ]
+}
