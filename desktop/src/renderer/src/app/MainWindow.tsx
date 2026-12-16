@@ -4,6 +4,7 @@ import { PracticeScreen } from '../practice/PracticeScreen'
 import { UNSAVED_CHANGES_MESSAGE } from '../profiles/draft'
 import { ProfilesScreen } from '../profiles/ProfilesScreen'
 import { SettingsScreen } from '../settings/SettingsScreen'
+import { Icon } from '../ui/Icon'
 import { canLeavePage, createPageGuard } from './pageGuard'
 import { HOME_PAGE, PAGES, type PageId } from './pages'
 import { PageGuardContext } from './useUnsavedChangesGuard'
@@ -31,7 +32,12 @@ export function MainWindow() {
     <PageGuardContext.Provider value={guard}>
       <div className="main">
         <nav className="main__nav" aria-label="Sayfalar">
-          <p className="main__brand">Interview Copilot</p>
+          <p className="main__brand">
+            <span className="main__logo" aria-hidden="true">
+              <Icon name="copilot" size={16} />
+            </span>
+            Interview Copilot
+          </p>
           <ul>
             {PAGES.map((item) => (
               <li key={item.id}>
@@ -41,9 +47,7 @@ export function MainWindow() {
                   aria-current={item.id === page ? 'page' : undefined}
                   onClick={() => navigate(item.id)}
                 >
-                  <span className="main__icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
+                  <Icon name={item.icon} />
                   {item.label}
                 </button>
               </li>

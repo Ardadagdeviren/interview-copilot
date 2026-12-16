@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { interviewersApi } from '../api/interviewers'
 import { profilesApi } from '../api/profiles'
 import { settingsApi, type UserSettings } from '../api/settings'
 
@@ -10,7 +9,6 @@ export type ProfileSummary = { id: number; name: string }
 
 export type HomeSummary = {
   profiles: readonly ProfileSummary[]
-  interviewerCount: number
   settings: UserSettings
 }
 
@@ -20,14 +18,9 @@ export type HomeSummaryState =
   | { status: 'error'; message: string }
 
 async function loadSummary(): Promise<HomeSummary> {
-  const [profiles, interviewers, settings] = await Promise.all([
-    profilesApi.list(),
-    interviewersApi.list(),
-    settingsApi.get(),
-  ])
+  const [profiles, settings] = await Promise.all([profilesApi.list(), settingsApi.get()])
   return {
     profiles: profiles.map((profile) => ({ id: profile.id, name: profile.name })),
-    interviewerCount: interviewers.length,
     settings,
   }
 }
