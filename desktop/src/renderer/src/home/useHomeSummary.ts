@@ -6,8 +6,10 @@ import { settingsApi, type UserSettings } from '../api/settings'
 /** Backend açılırken ilk istekler düşebilir; bu aralıkla yeniden denenir. */
 const RETRY_DELAY_MS = 2_000
 
+export type ProfileSummary = { id: number; name: string }
+
 export type HomeSummary = {
-  profileNames: readonly string[]
+  profiles: readonly ProfileSummary[]
   interviewerCount: number
   settings: UserSettings
 }
@@ -23,7 +25,11 @@ async function loadSummary(): Promise<HomeSummary> {
     interviewersApi.list(),
     settingsApi.get(),
   ])
-  return { profileNames: profiles.map((profile) => profile.name), interviewerCount: interviewers.length, settings }
+  return {
+    profiles: profiles.map((profile) => ({ id: profile.id, name: profile.name })),
+    interviewerCount: interviewers.length,
+    settings,
+  }
 }
 
 /** Ana sayfadaki özet; backend hazır olana kadar yeniden dener, pencere odaklanınca yenilenir. */

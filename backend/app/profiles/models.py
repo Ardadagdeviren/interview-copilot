@@ -3,7 +3,7 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_NAME_LENGTH = 200
-MAX_FIELD_LENGTH = 100_000
+MAX_FIELD_LENGTH = 10_000
 
 
 class ProfileInput(BaseModel):
@@ -23,7 +23,17 @@ class ProfileInput(BaseModel):
         return value
 
 
-class Profile(ProfileInput):
+class Profile(BaseModel):
+    """Kayıtlı profil. Uzunluk sınırı yok: sınır düşmeden önce kaydedilmiş
+    uzun metinler de okunabilsin; sınır yalnızca girişte (ProfileInput) uygulanır."""
+
+    model_config = ConfigDict(frozen=True)
+
     id: int
+    name: str
+    cv: str = ""
+    job_posting: str = ""
+    company_info: str = ""
+    projects: str = ""
     created_at: str
     updated_at: str

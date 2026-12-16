@@ -14,5 +14,4 @@ export const settingsApi = {
   get: () => request<UserSettings>('/api/settings'),
   update: (data: UserSettings) =>
     request<UserSettings>('/api/settings', { method: 'PUT', body: JSON.stringify(data) }),
-  listModels: () => request<string[]>('/api/models'),
 }

@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react'
 import { GENERATE_ANSWER_SHORTCUT_LABEL } from '../../../shared/constants'
 import type { PageId } from '../app/pages'
 import { GLOBAL_ANSWER_SHORTCUT_LABEL } from '../overlay/answerShortcut'
+import { ProfileAvatar } from '../profiles/ProfileAvatar'
 import { ANSWER_LEVELS } from '../settings/levels'
 import { PageHeader } from '../ui/PageHeader'
 import { type HomeSummary, useHomeSummary } from './useHomeSummary'
@@ -10,21 +12,33 @@ type Props = {
   onOpenCopilot: () => void
 }
 
-/** Kartta en fazla bu kadar profil adı yazılır; kalanı sayıyla belirtilir. */
+/** Kartta en fazla bu kadar profil listelenir; kalanı sayıyla belirtilir. */
 const MAX_LISTED_PROFILES = 3
 
-type ShortcutCard = { page: PageId; title: string; detail: string; action: string }
+type ShortcutCard = { page: PageId; title: string; detail: ReactNode; action: string }
 
 function levelLabel(summary: HomeSummary): string {
   return ANSWER_LEVELS.find((option) => option.value === summary.settings.answer_level)?.label ?? '—'
 }
 
-function profileDetail(summary: HomeSummary): string {
-  const count = summary.profileNames.length
+function profileDetail(summary: HomeSummary): ReactNode {
+  const count = summary.profiles.length
   if (count === 0) return 'Henüz profil yok. Copilot cevap üretmek için bir profile ihtiyaç duyar.'
-  const listed = summary.profileNames.slice(0, MAX_LISTED_PROFILES).join(', ')
   const rest = count - MAX_LISTED_PROFILES
-  return rest > 0 ? `${count} profil: ${listed} ve ${rest} diğer` : `${count} profil: ${listed}`
+  return (
+    <>
+      <span className="home__profile-count">{count} profil</span>
+      <ul className="home__profiles">
+        {summary.profiles.slice(0, MAX_LISTED_PROFILES).map((profile) => (
+          <li key={profile.id} className="home__profile">
+            <ProfileAvatar id={profile.id} name={profile.name} size="sm" />
+            <span className="home__profile-name">{profile.name}</span>
+          </li>
+        ))}
+      </ul>
+      {rest > 0 && <span className="home__profile-more">+{rest} profil daha</span>}
+    </>
+  )
 }
 
 function buildCards(summary: HomeSummary | null): readonly ShortcutCard[] {
@@ -57,7 +71,7 @@ function buildCards(summary: HomeSummary | null): readonly ShortcutCard[] {
 export function HomeScreen({ onNavigate, onOpenCopilot }: Props) {
   const state = useHomeSummary()
   const summary = state.status === 'ready' ? state.summary : null
-  const hasNoProfile = summary !== null && summary.profileNames.length === 0
+  const hasNoProfile = summary !== null && summary.profiles.length === 0
 
   return (
     <div className="page">
@@ -99,7 +113,7 @@ export function HomeScreen({ onNavigate, onOpenCopilot }: Props) {
           {buildCards(summary).map((card) => (
             <section key={card.page} className="home__card" aria-labelledby={`home-card-${card.page}`}>
               <h2 id={`home-card-${card.page}`}>{card.title}</h2>
-              <p className="home__card-detail">{card.detail}</p>
+              <div className="home__card-detail">{card.detail}</div>
               <button type="button" className="button" onClick={() => onNavigate(card.page)}>
                 {card.action}
               </button>

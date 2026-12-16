@@ -461,31 +461,106 @@ select {
 
 .profiles__list ul {
   list-style: none;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
+.profiles__count {
+  margin: 4px 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Her profil ayrı bir kart: avatar + ad + doluluk bilgisi. */
 .profiles__item {
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
   color: var(--text);
   font: inherit;
   cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
 }
 
 .profiles__item:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
-.profiles__item--active {
+.profiles__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.profiles__item--active,
+.profiles__item--active:hover {
   background: var(--selected-bg);
   border-color: var(--selected-border);
+}
+
+.profiles__item-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profiles__item-name {
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.profiles__item-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.profiles__title-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Profil avatarı: ton --avatar-hue ile profile özgü. */
+.profile-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: hsl(var(--avatar-hue) 85% 88%);
+  background: hsl(var(--avatar-hue) 55% 32%);
+  border: 1px solid hsl(var(--avatar-hue) 60% 50% / 0.6);
+}
+
+.profile-avatar--md {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.profile-avatar--sm {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
 }
 
 .profiles__detail {
@@ -529,6 +604,24 @@ select {
   padding: 8px 10px;
   width: 100%;
   resize: vertical;
+}
+
+/* Kutu içeriğe göre uzar; kaydırma tek başına sayfada (.profiles__detail) olur. */
+.profile-form textarea {
+  field-sizing: content;
+  min-height: 6lh;
+  resize: none;
+  overflow: hidden;
+}
+
+.field__counter {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.field__counter--over {
+  color: var(--danger);
 }
 
 .profile-form__actions {
@@ -945,4 +1038,55 @@ select {
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--muted);
+}
+
+/* Mülakat başlamadan önceki onay penceresi: kısa özet ve canlı ses testi. */
+.start-confirm {
+  width: min(320px, calc(100vw - 24px));
+  color: var(--text);
+  background: var(--bg);
+  padding: 12px 14px;
+}
+
+.start-confirm::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.start-confirm__title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.start-confirm__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.start-confirm__row {
+  display: flex;
+  gap: 8px;
+}
+
+.start-confirm__row dt {
+  width: 80px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.start-confirm__row dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
 }
