@@ -51,7 +51,6 @@ export function PracticeScreen() {
     <div className="page practice">
       <PageHeader
         title="Deneme mülakatı"
-        description="Sesli mülakatçıyla pratik yap. Copilot'un da yardım etmesi için önce Copilot'ta mülakatı başlat."
         actions={
           <nav className="segmented segmented--compact" aria-label="Görünüm">
             <button

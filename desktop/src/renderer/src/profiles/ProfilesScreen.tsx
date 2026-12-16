@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { EMPTY_PROFILE, type Profile, type ProfileInput, profilesApi } from '../api/profiles'
+import { EmptyState } from '../ui/EmptyState'
+import { Icon } from '../ui/Icon'
 import { PageHeader } from '../ui/PageHeader'
 import { useUnsavedChangesGuard } from '../app/useUnsavedChangesGuard'
 import { UNSAVED_CHANGES_MESSAGE } from './draft'
@@ -81,10 +83,11 @@ export function ProfilesScreen() {
 
   return (
     <div className="page">
-      <PageHeader title="Profiller" description="Mülakatta cevapların dayandığı özgeçmiş ve iş bilgileri." />
+      <PageHeader title="Profiller" />
       <div className="profiles">
       <aside className="profiles__list">
-        <button type="button" className="button button--primary" onClick={() => select({ kind: 'new' })}>
+        <button type="button" className="button button--primary button--with-icon" onClick={() => select({ kind: 'new' })}>
+          <Icon name="plus" size={16} />
           Yeni profil
         </button>
         {profiles.length === 0 ? (
@@ -120,7 +123,7 @@ export function ProfilesScreen() {
             {error}
           </p>
         )}
-        {selection.kind === 'none' && <p className="placeholder">Düzenlemek için bir profil seç veya yeni profil oluştur.</p>}
+        {selection.kind === 'none' && <EmptyState icon="profile" text="Bir profil seç ya da yeni bir tane oluştur." />}
         {selection.kind === 'new' && (
           <>
             <h2>Yeni profil</h2>

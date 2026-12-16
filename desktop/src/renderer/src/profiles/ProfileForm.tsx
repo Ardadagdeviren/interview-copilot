@@ -19,6 +19,9 @@ const FIELD_TEXT: Readonly<Record<(typeof TEXT_FIELD_KEYS)[number], { label: str
 
 const countFormatter = new Intl.NumberFormat('tr-TR')
 
+/** Sayaç yalnız sınıra yaklaşınca görünür; boş alanlarda kalabalık yapmasın. */
+const COUNTER_VISIBLE_RATIO = 0.8
+
 export function ProfileForm({ initial, isSaving, onSave, onDirtyChange }: Props) {
   const [draft, setDraft] = useState<ProfileInput>(initial)
   const isNameMissing = draft.name.trim() === ''
@@ -51,6 +54,7 @@ export function ProfileForm({ initial, isSaving, onSave, onDirtyChange }: Props)
       {TEXT_FIELD_KEYS.map((key) => {
         const length = draft[key].length
         const isFieldOverLimit = length > MAX_FIELD_LENGTH
+        const isCounterVisible = length >= MAX_FIELD_LENGTH * COUNTER_VISIBLE_RATIO
         return (
           <label key={key} className="field">
             <span className="field__label">{FIELD_TEXT[key].label}</span>
@@ -60,10 +64,12 @@ export function ProfileForm({ initial, isSaving, onSave, onDirtyChange }: Props)
               maxLength={MAX_FIELD_LENGTH}
               onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
             />
-            <span className={`field__counter${isFieldOverLimit ? ' field__counter--over' : ''}`}>
-              {countFormatter.format(length)} / {countFormatter.format(MAX_FIELD_LENGTH)}
-              {isFieldOverLimit && ' · Sınırı aşıyor, kaydetmek için kısalt'}
-            </span>
+            {isCounterVisible && (
+              <span className={`field__counter${isFieldOverLimit ? ' field__counter--over' : ''}`}>
+                {countFormatter.format(length)} / {countFormatter.format(MAX_FIELD_LENGTH)}
+                {isFieldOverLimit && ' · Sınırı aşıyor, kaydetmek için kısalt'}
+              </span>
+            )}
           </label>
         )
       })}

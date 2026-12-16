@@ -3,6 +3,7 @@ import type { Interviewer } from '../api/interviewers'
 import type { Profile } from '../api/profiles'
 import { DEFAULT_MIC_ID, resolveMicId } from '../audio/microphones'
 import { useMicrophones } from '../audio/useMicrophones'
+import { EmptyState } from '../ui/EmptyState'
 import { FeedbackReport } from './FeedbackReport'
 import { hasCandidateAnswer, type PracticeState } from './practiceReducer'
 import type { Practice } from './usePractice'
@@ -152,11 +153,7 @@ export function PracticeRoom({ practice, interviewers, profiles, onEditInterview
             </button>
           )}
         </div>
-        <p className="placeholder practice-room__hint">
-          Önce Copilot'ta mülakatı başlat. Mülakatçının sesi hoparlörden çıkar, söyledikleri de Copilot'a
-          doğrudan gider: Copilot onu gerçek bir görüşmedeki gibi duyar, çevirir ve cevap önerir. Mülakatçı
-          konuşurken mikrofona düşen ses yok sayılır.
-        </p>
+        <p className="practice-room__hint">Copilot da yardım etsin istiyorsan önce Copilot'ta mülakatı başlat.</p>
       </section>
 
       <section className="practice-room__talk">
@@ -207,7 +204,7 @@ export function PracticeRoom({ practice, interviewers, profiles, onEditInterview
           </div>
         ) : (
           <div className="practice-room__transcript">
-            {state.lines.length === 0 && <p className="placeholder">Konuşma burada görünecek.</p>}
+            {state.lines.length === 0 && <EmptyState icon="practice" text="Konuşma burada görünecek." />}
             {state.lines.map((line) => (
               <p key={line.id} className={`practice-line practice-line--${line.role}${line.isFinal ? '' : ' practice-line--live'}`}>
                 <span className="practice-line__who">

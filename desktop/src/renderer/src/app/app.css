@@ -1,5 +1,13 @@
 /* --- ana pencere: menü + sayfa --- */
 
+/* Ana penceredeki düğmeler overlay'den biraz daha ferah ve yuvarlak.
+   :where ile özgüllük düşük kalır; aşağıdaki özel düğme kuralları üstün gelir. */
+:where(.main) .button {
+  padding: 7px 13px;
+  border-radius: 8px;
+  transition: background 120ms ease;
+}
+
 .main {
   --nav-width: 220px;
   --nav-bg: #101216;
@@ -22,10 +30,24 @@
 }
 
 .main__brand {
-  padding: 0 10px 6px;
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px 8px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.01em;
+}
+
+.main__logo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #08111f;
 }
 
 .main__nav ul {
@@ -70,10 +92,13 @@
   font-weight: 600;
 }
 
-.main__icon {
-  width: 18px;
-  text-align: center;
-  font-size: 15px;
+.main__link .icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.main__link--active .icon {
+  opacity: 1;
 }
 
 .main__copilot {
@@ -112,13 +137,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
-  padding: 18px var(--page-padding-x) 16px;
+  min-height: 68px;
+  padding: 14px var(--page-padding-x);
   border-bottom: 1px solid var(--border);
 }
 
 .page-header h1 {
-  font-size: 20px;
+  font-size: 22px;
+  letter-spacing: -0.015em;
+}
+
+.button--with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 
 .page-header__description {
@@ -136,126 +171,299 @@
 /* --- ana sayfa --- */
 
 .home {
+  --tone-blue: 91, 157, 255;
+  --tone-green: 62, 207, 142;
+  --tone-amber: 255, 200, 87;
+
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 24px var(--page-padding-x) 28px;
+  padding: 24px var(--page-padding-x) 32px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: 960px;
+  gap: 16px;
+  max-width: 1040px;
 }
 
 .home h2 {
-  font-size: 16px;
+  font-size: 15px;
 }
 
-.home__copilot {
+/* Copilot: sayfanın asıl eylemi, tek dolu mavi düğme burada. */
+.hero {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 20px 32px;
   padding: 22px 24px;
-  border: 1px solid var(--selected-border);
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(91, 157, 255, 0.16), rgba(91, 157, 255, 0.03) 60%);
+  border: 1px solid rgba(var(--tone-blue), 0.35);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(var(--tone-blue), 0.18), transparent 60%),
+    var(--card-bg);
 }
 
-.home__copilot-text {
+.hero__text {
+  flex: 1 1 360px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
-  max-width: 560px;
 }
 
-.home__copilot-text h2 {
+.hero__text h2 {
   font-size: 20px;
+  letter-spacing: -0.01em;
 }
 
-.home__copilot-text p {
+.hero__text p {
+  max-width: 560px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-.home__shortcuts kbd {
-  margin: 0 2px;
-  padding: 1px 6px;
+.hero__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 8px;
+  border-radius: 999px;
+  background: rgba(var(--tone-amber), 0.12);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero__status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hero__status--ready {
+  background: rgba(var(--tone-green), 0.12);
+  color: var(--ok);
+}
+
+.hero__shortcuts {
+  list-style: none;
+  padding: 0;
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hero__shortcuts kbd {
+  margin: 0 6px 0 0;
+  padding: 2px 7px;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  opacity: 1;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text);
+  opacity: 1;
 }
 
-.home__open {
-  padding: 10px 20px;
+.hero__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 9px;
   font-size: 15px;
   flex-shrink: 0;
 }
 
 .home > .notice {
   padding: 10px 14px;
-  border: 1px solid rgba(255, 200, 87, 0.35);
+  border: 1px solid rgba(var(--tone-amber), 0.35);
   border-radius: 8px;
-  background: rgba(255, 200, 87, 0.06);
+  background: rgba(var(--tone-amber), 0.06);
 }
 
-.home__cards {
+.home__section-title {
+  margin: 8px 0 -4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home__tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
 }
 
-.home__card {
+/* Her kartın kendi rengi ve ikonu var; hangi sayfaya götürdüğü ilk bakışta belli. */
+.tile {
+  --tone: var(--tone-blue);
+
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 16px 18px;
+  min-width: 0;
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--card-bg);
+  overflow: hidden;
+  transition: border-color 0.15s;
 }
 
-.home__card-detail {
-  flex: 1;
-  align-self: stretch;
+.tile:hover {
+  border-color: rgba(var(--tone), 0.45);
+}
+
+.tile--green {
+  --tone: var(--tone-green);
+}
+
+.tile--amber {
+  --tone: var(--tone-amber);
+}
+
+.tile__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px 0;
+}
+
+.tile__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(var(--tone), 0.14);
+  color: rgb(var(--tone));
+}
+
+.tile__heading {
   min-width: 0;
+}
+
+.tile__heading p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.tile__body {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px 16px;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.home__profile-count {
-  display: block;
-  margin-bottom: 8px;
+.tile__empty {
+  color: var(--muted);
 }
 
-.home__profiles {
+.tile__profiles {
   list-style: none;
-  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-/* Ana sayfada her profil ayrı bir satır; adlar virgülle birbirine karışmaz. */
-.home__profile {
+.tile__profile {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 6px 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
   color: var(--text);
+  line-height: 1.35;
 }
 
-.home__profile-name {
+.tile__profile-name {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.home__profile-more {
-  display: block;
+.tile__more {
   margin-top: 8px;
+  font-size: 12px;
+}
+
+.tile__facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tile__fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.tile__fact:first-child {
+  padding-top: 0;
+}
+
+.tile__fact:last-child {
+  border-bottom: 0;
+}
+
+.tile__fact dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Kartın alt şeridi tam genişlik bir düğme; ok işaretiyle sayfaya geçiş. */
+.tile__action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 18px;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.02);
+  color: rgb(var(--tone));
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tile__action .icon {
+  transition: transform 0.15s;
+}
+
+.tile__action:hover {
+  background: rgba(var(--tone), 0.1);
+}
+
+.tile__action:hover .icon {
+  transform: translateX(3px);
+}
+
+.tile__action:focus-visible {
+  outline: 2px solid rgb(var(--tone));
+  outline-offset: -2px;
 }
