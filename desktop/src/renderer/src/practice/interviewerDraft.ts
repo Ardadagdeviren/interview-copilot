@@ -48,3 +48,27 @@ export function clampQuestionCount(raw: string, fallback: number): number {
 export function toInterviewerInput(source: InterviewerInput): InterviewerInput {
   return Object.fromEntries(DRAFT_KEYS.map((key) => [key, source[key]])) as InterviewerInput
 }
+
+const META_SEPARATOR = ' · '
+/** "Emily - Cape Cod" gibi adlarda avatar yalnız kişinin adından üretilsin. */
+const NAME_DESCRIPTION_SEPARATOR = /\s+[-–—]\s+/
+
+function styleLabel(style: InterviewStyle): string {
+  return STYLE_OPTIONS.find((option) => option.value === style)?.label ?? style
+}
+
+/** Listede mülakatçı adının altında gösterilen kısa özet. */
+export function interviewerMeta(interviewer: InterviewerInput): string {
+  const parts = [
+    interviewer.company.trim(),
+    styleLabel(interviewer.style),
+    `${interviewer.question_count} soru`,
+  ].filter((part) => part.length > 0)
+  return parts.join(META_SEPARATOR)
+}
+
+/** Avatar baş harfleri için adın açıklamasız kısmı. */
+export function interviewerAvatarName(name: string): string {
+  const [head] = name.split(NAME_DESCRIPTION_SEPARATOR)
+  return head.trim().length > 0 ? head : name
+}

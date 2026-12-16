@@ -6,8 +6,9 @@ import {
   interviewersApi,
 } from '../api/interviewers'
 import { UNSAVED_CHANGES_MESSAGE } from '../profiles/draft'
+import { ProfileAvatar } from '../profiles/ProfileAvatar'
 import { InterviewerForm } from './InterviewerForm'
-import { toInterviewerInput } from './interviewerDraft'
+import { interviewerAvatarName, interviewerMeta, toInterviewerInput } from './interviewerDraft'
 
 type Selection = { kind: 'none' } | { kind: 'new' } | { kind: 'existing'; id: number }
 
@@ -81,17 +82,25 @@ export function InterviewersEditor({ interviewers, reload, dirtyRef }: Props) {
         <button type="button" className="button button--primary" onClick={() => select({ kind: 'new' })}>
           Yeni mülakatçı
         </button>
-        {interviewers.length === 0 && <p className="placeholder">Henüz mülakatçı yok.</p>}
+        {interviewers.length === 0 ? (
+          <p className="placeholder">Henüz mülakatçı yok.</p>
+        ) : (
+          <p className="profiles__count">{interviewers.length} mülakatçı</p>
+        )}
         <ul>
           {interviewers.map((interviewer) => (
             <li key={interviewer.id}>
               <button
                 type="button"
-                title={interviewer.name}
                 className={`profiles__item${selected?.id === interviewer.id ? ' profiles__item--active' : ''}`}
                 onClick={() => select({ kind: 'existing', id: interviewer.id })}
+                aria-current={selected?.id === interviewer.id ? 'true' : undefined}
               >
-                {interviewer.name}
+                <ProfileAvatar id={interviewer.id} name={interviewerAvatarName(interviewer.name)} />
+                <span className="profiles__item-text">
+                  <span className="profiles__item-name">{interviewer.name}</span>
+                  <span className="profiles__item-meta">{interviewerMeta(interviewer)}</span>
+                </span>
               </button>
             </li>
           ))}
@@ -125,7 +134,10 @@ export function InterviewersEditor({ interviewers, reload, dirtyRef }: Props) {
         {selected && (
           <>
             <div className="profiles__title">
-              <h2>{selected.name}</h2>
+              <div className="profiles__title-name">
+                <ProfileAvatar id={selected.id} name={interviewerAvatarName(selected.name)} />
+                <h2>{selected.name}</h2>
+              </div>
               <div className="header__actions">
                 <button type="button" className="button" disabled={isSaving} onClick={() => duplicate(selected)}>
                   Kopyala
