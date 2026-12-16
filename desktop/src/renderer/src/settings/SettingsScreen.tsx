@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { settingsApi, type UserSettings } from '../api/settings'
 import { PageHeader } from '../ui/PageHeader'
 import { ANSWER_LEVELS, type LevelOption, NATURAL_SPEECH_LEVELS } from './levels'
-import { buildModelOptions } from './modelOptions'
+import { buildModelOptions, modelLabel, RECOMMENDED_MODEL } from './modelOptions'
 
 type SegmentedProps<T extends string> = {
   label: string
@@ -110,7 +110,7 @@ export function SettingsScreen() {
           <select value={settings.answer_model} onChange={(event) => void save({ ...settings, answer_model: event.target.value })}>
             {modelOptions.map((model) => (
               <option key={model} value={model}>
-                {model}
+                {modelLabel(model)}
               </option>
             ))}
           </select>
@@ -120,13 +120,13 @@ export function SettingsScreen() {
           <select value={settings.translate_model} onChange={(event) => void save({ ...settings, translate_model: event.target.value })}>
             {modelOptions.map((model) => (
               <option key={model} value={model}>
-                {model}
+                {modelLabel(model)}
               </option>
             ))}
           </select>
         </label>
         {models.length === 0 && <p className="placeholder">Model listesi proxy'den alınamadı; yalnızca seçili modeller gösteriliyor.</p>}
-        <p className="placeholder">Büyük modeller daha iyi cevap verir ama daha geç başlar. Altyazı için hızlı bir model seç.</p>
+        <p className="placeholder">Önerilen model ({RECOMMENDED_MODEL}) hızlı başlar ve iki iş için de yeterlidir. Büyük modeller daha ayrıntılı cevap verir ama daha geç başlar.</p>
       </fieldset>
 
       {status && <p className="settings__status" role="status">{status}</p>}

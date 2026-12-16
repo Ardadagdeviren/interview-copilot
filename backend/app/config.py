@@ -13,6 +13,7 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BACKEND_DIR.parent
 DATA_DIR_ENV = "COPILOT_DATA_DIR"
+RECOMMENDED_MODEL = "claude-haiku-5-5"
 
 
 def data_paths(data_dir: str | None) -> tuple[Path, Path]:
@@ -50,8 +51,10 @@ class Settings(BaseSettings):
 
     anthropic_base_url: str = "http://127.0.0.1:8317"
     anthropic_api_key: str = ""
-    translate_model: str = "claude-haiku-5-5"
-    answer_model: str = "claude-opus-5-5"
+    # Önerilen model; masaüstündeki RECOMMENDED_MODEL ile aynı olmalı
+    # (desktop/src/renderer/src/settings/modelOptions.ts).
+    translate_model: str = RECOMMENDED_MODEL
+    answer_model: str = RECOMMENDED_MODEL
     answer_effort: str = "low"
 
     db_path: Path = DEFAULT_DB_PATH

@@ -12,7 +12,7 @@ def test_returns_defaults_from_configuration(client):
     data = client.get("/api/settings").json()["data"]
 
     assert data == {
-        "answer_model": "claude-opus-5-5",
+        "answer_model": "claude-haiku-5-5",
         "translate_model": "claude-haiku-5-5",
         "answer_level": "medium",
         "natural_speech_level": "medium",
