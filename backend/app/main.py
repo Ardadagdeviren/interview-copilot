@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
@@ -55,6 +56,7 @@ def create_app(
     app.state.player = player or AfplayPlayer()
     app.state.feed = InterviewerFeed()
 
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(settings.allowed_hosts))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),

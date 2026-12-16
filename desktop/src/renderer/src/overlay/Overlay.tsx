@@ -5,6 +5,8 @@ import { AnswerPanel, type AnswerToggle } from './AnswerPanel'
 import { AudioTestButton, AudioTestMeters } from './AudioTest'
 import { useGenerateAnswerKey } from './answerShortcut'
 import { SourceIndicator } from './SourceIndicator'
+import { StartConfirm } from './StartConfirm'
+import { buildStartSummary } from './startSummary'
 import { Subtitles } from './Subtitles'
 import { useAnswerLevel } from './useAnswerLevel'
 import { useAudioTest } from './useAudioTest'
@@ -55,11 +57,12 @@ export function Overlay() {
   const micId = resolveMicId(storedMicId, microphones)
   const usesMic = MODE_SOURCES[mode].includes('mic')
   const [isAudioTesting, setIsAudioTesting] = useState(false)
+  const [isConfirmingStart, setIsConfirmingStart] = useState(false)
 
   const isLive = state.phase === 'live'
   const role = isLive ? state.role : roleSetup.role
   const isInterviewerRole = role === 'interviewer'
-  const audioLevels = useAudioTest(isAudioTesting && state.phase === 'idle', MODE_SOURCES[mode], micId)
+  const audioLevels = useAudioTest((isAudioTesting || isConfirmingStart) && state.phase === 'idle', MODE_SOURCES[mode], micId)
   const selectedProfile = profiles.find((profile) => profile.id === storedProfileId) ?? profiles[0]
   const selectedProfileId = selectedProfile?.id ?? null
   const partnerOptions = profiles.filter((profile) => profile.id !== selectedProfileId)
@@ -126,12 +129,27 @@ export function Overlay() {
   const startInterview = (): void => {
     if (target === null) return
     setIsAudioTesting(false)
+    setIsConfirmingStart(false)
     void interview.start(target, mode, micId, {
       autoAnswer: isAutoAnswer,
       naturalSpeech: isNaturalSpeech,
       partnerProfileId: partnerId,
     })
   }
+
+  // Aday rolünde önce kısa bir son kontrol penceresi açılır; mülakatçı rolünde doğrudan başlar.
+  const requestStart = (): void => {
+    if (target === null) return
+    if (isInterviewerRole) startInterview()
+    else setIsConfirmingStart(true)
+  }
+
+  const partnerName = partnerOptions.find((profile) => profile.id === partnerId)?.name ?? null
+  const startSummary = buildStartSummary({
+    profileName: selectedProfile?.name ?? '',
+    partnerName,
+    modeLabel: MODE_LABELS[mode],
+  })
 
   const chooseMode = (next: Mode): void => {
     setMode(next)
@@ -276,7 +294,7 @@ export function Overlay() {
             )}
           </div>
         )}
-        {!isLive && isAudioTesting && <AudioTestMeters sources={MODE_SOURCES[mode]} levels={audioLevels} />}
+        {!isLive && isAudioTesting && !isConfirmingStart && <AudioTestMeters sources={MODE_SOURCES[mode]} levels={audioLevels} />}
         <div className="footer">
           {isInterviewerRole ? (
             <select
@@ -320,13 +338,23 @@ export function Overlay() {
               type="button"
               className="button button--primary"
               disabled={!isBackendReady || target === null || state.phase === 'starting'}
-              onClick={startInterview}
+              onClick={requestStart}
             >
               {state.phase === 'starting' ? 'Başlatılıyor…' : 'Mülakatı başlat'}
             </button>
           )}
         </div>
       </footer>
+
+      {isConfirmingStart && !isLive && (
+        <StartConfirm
+          rows={startSummary}
+          sources={MODE_SOURCES[mode]}
+          levels={audioLevels}
+          onConfirm={startInterview}
+          onCancel={() => setIsConfirmingStart(false)}
+        />
+      )}
     </div>
   )
 }

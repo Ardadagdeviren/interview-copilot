@@ -218,7 +218,44 @@
 
 .home__card-detail {
   flex: 1;
+  align-self: stretch;
+  min-width: 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
+}
+
+.home__profile-count {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.home__profiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Ana sayfada her profil ayrı bir satır; adlar virgülle birbirine karışmaz. */
+.home__profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+
+.home__profile-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.home__profile-more {
+  display: block;
+  margin-top: 8px;
 }

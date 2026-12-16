@@ -93,3 +93,55 @@ def test_health_reports_missing_keys(client):
 
     assert data["stt_configured"] is False
     assert data["llm_configured"] is False
+
+
+def test_accepts_field_at_max_length(client):
+    from app.profiles.models import MAX_FIELD_LENGTH
+
+    response = client.post("/api/profiles", json={**PAYLOAD, "cv": "a" * MAX_FIELD_LENGTH})
+
+    assert response.status_code == 201
+
+
+def test_rejects_field_over_max_length(client):
+    from app.profiles.models import MAX_FIELD_LENGTH
+
+    assert MAX_FIELD_LENGTH == 10_000
+    response = client.post(
+        "/api/profiles", json={**PAYLOAD, "projects": "a" * (MAX_FIELD_LENGTH + 1)}
+    )
+
+    assert response.status_code == 422
+
+
+def test_lists_legacy_profile_longer_than_limit(client, settings):
+    from app.db.database import connect
+
+    with connect(settings.db_path) as connection:
+        connection.execute(
+            "INSERT INTO profiles (name, cv, job_posting, company_info, projects)"
+            " VALUES (?, ?, '', '', '')",
+            ("Eski profil", "a" * 50_000),
+        )
+
+    response = client.get("/api/profiles")
+
+    assert response.status_code == 200
+    assert len(response.json()["data"][0]["cv"]) == 50_000
+
+
+def test_duplicates_legacy_profile_longer_than_limit(client, settings):
+    from app.db.database import connect
+
+    with connect(settings.db_path) as connection:
+        cursor = connection.execute(
+            "INSERT INTO profiles (name, cv, job_posting, company_info, projects)"
+            " VALUES (?, ?, '', '', '')",
+            ("Eski profil", "a" * 50_000),
+        )
+        legacy_id = cursor.lastrowid
+
+    response = client.post(f"/api/profiles/{legacy_id}/duplicate")
+
+    assert response.status_code in (200, 201)
+    assert len(response.json()["data"]["cv"]) == 50_000

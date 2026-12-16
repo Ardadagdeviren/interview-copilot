@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { settingsApi, type UserSettings } from '../api/settings'
 import { PageHeader } from '../ui/PageHeader'
 import { ANSWER_LEVELS, type LevelOption, NATURAL_SPEECH_LEVELS } from './levels'
-import { buildModelOptions, modelLabel, RECOMMENDED_MODEL } from './modelOptions'
+import { MODEL_OPTIONS, modelLabel, RECOMMENDED_MODEL } from './modelOptions'
 
 type SegmentedProps<T extends string> = {
   label: string
@@ -43,13 +43,11 @@ function toMessage(cause: unknown): string {
 
 export function SettingsScreen() {
   const [settings, setSettings] = useState<UserSettings | null>(null)
-  const [models, setModels] = useState<readonly string[]>([])
   const [status, setStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     settingsApi.get().then(setSettings).catch((cause: unknown) => setError(toMessage(cause)))
-    settingsApi.listModels().then(setModels).catch((cause: unknown) => setError(toMessage(cause)))
   }, [])
 
   const save = async (next: UserSettings): Promise<void> => {
@@ -74,8 +72,6 @@ export function SettingsScreen() {
       </div>
     )
   }
-
-  const modelOptions = buildModelOptions(models, [settings.answer_model, settings.translate_model])
 
   return (
     <div className="page">
@@ -108,7 +104,7 @@ export function SettingsScreen() {
         <label className="field">
           <span className="field__label">Cevap modeli</span>
           <select value={settings.answer_model} onChange={(event) => void save({ ...settings, answer_model: event.target.value })}>
-            {modelOptions.map((model) => (
+            {MODEL_OPTIONS.map((model) => (
               <option key={model} value={model}>
                 {modelLabel(model)}
               </option>
@@ -118,14 +114,13 @@ export function SettingsScreen() {
         <label className="field">
           <span className="field__label">Çeviri modeli (altyazı)</span>
           <select value={settings.translate_model} onChange={(event) => void save({ ...settings, translate_model: event.target.value })}>
-            {modelOptions.map((model) => (
+            {MODEL_OPTIONS.map((model) => (
               <option key={model} value={model}>
                 {modelLabel(model)}
               </option>
             ))}
           </select>
         </label>
-        {models.length === 0 && <p className="placeholder">Model listesi proxy'den alınamadı; yalnızca seçili modeller gösteriliyor.</p>}
         <p className="placeholder">Önerilen model ({RECOMMENDED_MODEL}) hızlı başlar ve iki iş için de yeterlidir. Büyük modeller daha ayrıntılı cevap verir ama daha geç başlar.</p>
       </fieldset>
 

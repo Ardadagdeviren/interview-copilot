@@ -15,7 +15,13 @@ from app.practice.protocol import (
     practice_message_adapter,
 )
 from app.practice.session import PracticeSession
-from app.realtime.socket import accept_if_allowed, create_sender, receive_frames
+from app.realtime.socket import (
+    Sender,
+    accept_if_allowed,
+    create_sender,
+    guard_text_handler,
+    receive_frames,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -41,10 +47,10 @@ async def _dispatch(session: PracticeSession, raw: str) -> None:
             await session.request_feedback()
 
 
-def _create_session(websocket: WebSocket) -> PracticeSession:
+def _create_session(websocket: WebSocket, send: Sender) -> PracticeSession:
     state = websocket.app.state
     return PracticeSession(
-        create_sender(websocket),
+        send,
         state.stt_factory,
         state.llm,
         state.tts,
@@ -60,7 +66,8 @@ def _create_session(websocket: WebSocket) -> PracticeSession:
 async def practice_socket(websocket: WebSocket) -> None:
     if not await accept_if_allowed(websocket, websocket.app.state.settings.allowed_origins):
         return
-    session = _create_session(websocket)
+    send = create_sender(websocket)
+    session = _create_session(websocket, send)
 
     async def on_audio(prefix: int, pcm: bytes) -> None:
         if prefix == MIC_PREFIX:
@@ -70,6 +77,6 @@ async def practice_socket(websocket: WebSocket) -> None:
         await _dispatch(session, raw)
 
     try:
-        await receive_frames(websocket, on_audio, on_text)
+        await receive_frames(websocket, on_audio, guard_text_handler(on_text, send))
     finally:
         await session.close()

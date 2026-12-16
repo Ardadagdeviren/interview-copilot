@@ -73,7 +73,8 @@ class ProfileRepository:
         if original is None:
             return None
         base_name = original.name[: MAX_NAME_LENGTH - len(COPY_SUFFIX)]
-        copy = ProfileInput(
+        # Doğrulamasız kopya: sınırdan uzun eski bir profilin kopyası da çoğaltılabilsin.
+        copy = ProfileInput.model_construct(
             **{**original.model_dump(include=set(_FIELDS)), "name": base_name + COPY_SUFFIX}
         )
         return self.create(copy)

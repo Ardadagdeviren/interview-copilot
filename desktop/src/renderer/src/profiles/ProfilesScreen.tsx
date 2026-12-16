@@ -3,7 +3,9 @@ import { EMPTY_PROFILE, type Profile, type ProfileInput, profilesApi } from '../
 import { PageHeader } from '../ui/PageHeader'
 import { useUnsavedChangesGuard } from '../app/useUnsavedChangesGuard'
 import { UNSAVED_CHANGES_MESSAGE } from './draft'
+import { ProfileAvatar } from './ProfileAvatar'
 import { ProfileForm } from './ProfileForm'
+import { filledSectionCount, PROFILE_SECTIONS } from './profileDisplay'
 
 type Selection = { kind: 'none' } | { kind: 'new' } | { kind: 'existing'; id: number }
 
@@ -85,7 +87,11 @@ export function ProfilesScreen() {
         <button type="button" className="button button--primary" onClick={() => select({ kind: 'new' })}>
           Yeni profil
         </button>
-        {profiles.length === 0 && <p className="placeholder">Henüz profil yok.</p>}
+        {profiles.length === 0 ? (
+          <p className="placeholder">Henüz profil yok.</p>
+        ) : (
+          <p className="profiles__count">{profiles.length} profil</p>
+        )}
         <ul>
           {profiles.map((profile) => (
             <li key={profile.id}>
@@ -93,8 +99,15 @@ export function ProfilesScreen() {
                 type="button"
                 className={`profiles__item${selected?.id === profile.id ? ' profiles__item--active' : ''}`}
                 onClick={() => select({ kind: 'existing', id: profile.id })}
+                aria-current={selected?.id === profile.id ? 'true' : undefined}
               >
-                {profile.name}
+                <ProfileAvatar id={profile.id} name={profile.name} />
+                <span className="profiles__item-text">
+                  <span className="profiles__item-name">{profile.name}</span>
+                  <span className="profiles__item-meta">
+                    {filledSectionCount(profile)}/{PROFILE_SECTIONS.length} bölüm dolu
+                  </span>
+                </span>
               </button>
             </li>
           ))}
@@ -117,7 +130,10 @@ export function ProfilesScreen() {
         {selected && (
           <>
             <div className="profiles__title">
-              <h2>{selected.name}</h2>
+              <div className="profiles__title-name">
+                <ProfileAvatar id={selected.id} name={selected.name} />
+                <h2>{selected.name}</h2>
+              </div>
               <div className="header__actions">
                 <button type="button" className="button" disabled={isSaving} onClick={() => void duplicate(selected)}>
                   Kopyala

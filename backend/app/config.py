@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     answer_effort: str = "low"
 
     db_path: Path = DEFAULT_DB_PATH
+    # Yalnızca bu Host başlıklarına cevap verilir; başka bir alan adını 127.0.0.1'e
+    # yönlendiren site (DNS rebinding) profilleri okuyamaz.
+    allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")
     allowed_origins: tuple[str, ...] = (
         "file://",
         "http://localhost:5173",
