@@ -17,6 +17,8 @@ asar: true
 mac:
   target: dir
   category: public.app-category.productivity
+  # Kaynak: resources/icon.svg → icon.png (1024) → icon.icns (iconutil)
+  icon: resources/icon.icns
   # Geliştirici sertifikası yok: yerel kullanım için ad-hoc imza.
   identity: '-'
   hardenedRuntime: false
